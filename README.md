@@ -1,4 +1,4 @@
-# Autograder Latihan Review UAS · Pemrograman Komputer 2
+# Pertemuan 9 · Latihan Review UAS · Pemrograman Komputer 2
 
 Halaman statis untuk GitHub Pages. Kode praktikan dinilai di browser mereka sendiri (Pyodide + sql.js + tkinter tiruan), lalu tombol **Kumpulkan** menyimpan NPM, nama, kode, dan nilai ke Supabase. Tab **Rekap nilai** dipakai asisten untuk login, menilai ulang kode yang tersimpan, dan mengunduh CSV.
 
