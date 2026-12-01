@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autograder Latihan Review UAS · Pemrograman Komputer 2</title>
+<link rel="icon" href="maskot.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* Tata bahasa yang sama dengan autograder praktikum sebelumnya: kartu putih di latar abu, mustard untuk sorotan, navy untuk teks. */
+:root {
+  --ground: #f1f1f1; --card: #ffffff; --navy: #203166; --navy-soft: #e4e7f0;
+  --mustard: #d7ad3b; --mustard-soft: rgba(215, 173, 59, 0.45); --mustard-text: #9c7414;
+  --body: #414042; --muted: #6b6a70; --line: #d6d6d6;
+  --code-bg: #1e1e1e; --code-fg: #e6e6e6; --code-in: #e9c463;
+  --ok: #2e7a4b; --ok-soft: #e1efe6; --bad: #b3261e; --bad-soft: #f6e0de; --warn-soft: #f6ecd2;
+  --font: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--navy); font-family: var(--font); font-size: 16px; line-height: 1.55; }
+textarea.code, pre.term, code { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; color: var(--navy); }
+h1 { font-size: clamp(48px, 8.4vw, 112px); font-weight: 800; letter-spacing: -0.03em; line-height: 0.95; }
+h2 { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; }
+h3 { font-size: 17px; font-weight: 700; }
+p { margin: 0; }
+code { overflow-wrap: anywhere; font-family: var(--font-code); font-size: 0.86em; background: var(--navy-soft); padding: 1px 6px; border-radius: 4px; }
+b, strong { font-weight: 700; }
+.muted { color: var(--muted); }
+.mark { background: var(--mustard-soft); padding: 0 4px; }
+
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.topbar .meet { font-weight: 700; font-size: 17px; }
+.topbar img { width: 52px; height: auto; display: block; }
+.cover { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 24px; align-items: end; }
+.cover-text { display: grid; gap: 18px; padding-bottom: 28px; min-width: 0; }
+.cover .sub { color: var(--mustard-text); font-weight: 700; font-size: clamp(24px, 3vw, 40px); line-height: 1.15; letter-spacing: -0.01em; }
+.lede { max-width: 62ch; color: var(--navy); font-size: 17px; }
+.cover-art { justify-self: end; width: min(100%, 420px); }
+.cover-art img { display: block; width: 100%; height: auto; }
+@media (max-width: 860px) { .cover { grid-template-columns: minmax(0, 1fr); } .cover-art { display: none; } .cover-text { padding-bottom: 0; } }
+
+.engine { display: inline-flex; gap: 10px; align-items: center; font-size: 14px; color: var(--body); font-weight: 500; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--mustard); flex: none; }
+.engine[data-state="ready"] .dot { background: var(--ok); }
+.engine[data-state="fail"] .dot { background: var(--bad); }
+.engine[data-state="loading"] .dot { animation: pulse 1.2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: .3; } }
+
+.tabs { display: inline-flex; background: var(--card); border-radius: 999px; padding: 5px; gap: 4px; flex-wrap: wrap; justify-self: start; }
+.tabs button { border: 0; background: transparent; color: var(--navy); font: 600 15px var(--font); padding: 10px 22px; border-radius: 999px; cursor: pointer; }
+.tabs button:hover { background: var(--ground); }
+.tabs button[aria-selected="true"] { background: var(--navy); color: #fff; }
+@media (max-width: 520px) { .tabs { display: grid; grid-template-columns: 1fr 1fr; justify-self: stretch; } .tabs button { padding: 10px 8px; font-size: 14px; } }
+button:focus-visible, .btn:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible, .recap tr:focus-visible { outline: 3px solid var(--mustard); outline-offset: 2px; }
+
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+@media (max-width: 900px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--card); border-radius: 24px; padding: 28px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; min-width: 0; }
+@media (max-width: 520px) { .panel { padding: 20px; border-radius: 18px; } }
+.stack { display: grid; gap: 24px; min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* identitas + pilihan soal */
+.ident { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: 14px; }
+@media (max-width: 520px) { .ident { grid-template-columns: minmax(0, 1fr); } }
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 14px; }
+.field input { font: 500 16px var(--font); color: var(--navy); background: var(--ground); border: 2px solid transparent; border-radius: 12px; padding: 10px 14px; width: 100%; }
+.field input:focus { border-color: var(--mustard); outline: none; }
+.field input[aria-invalid="true"] { border-color: var(--bad); }
+.soal-pick { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 760px) { .soal-pick { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.soal-pick button { text-align: left; border: 2px solid transparent; background: var(--ground); border-radius: 16px; padding: 12px 14px; cursor: pointer; font: 500 14px var(--font); color: var(--body); display: grid; gap: 2px; }
+.soal-pick button b { color: var(--navy); font-size: 15px; }
+.soal-pick button .pt { font-size: 13px; color: var(--mustard-text); font-weight: 700; }
+.soal-pick button[aria-pressed="true"] { border-color: var(--navy); background: var(--card); }
+.soal-pick button .st { font-size: 12.5px; color: var(--ok); font-weight: 600; }
+
+.editor { display: grid; }
+.file-head { display: flex; gap: 4px; flex-wrap: wrap; }
+.ftab { font: 700 15px var(--font); background: var(--ground); color: var(--navy); padding: 6px 16px; border: 0; cursor: pointer; }
+.ftab[aria-selected="true"] { background: var(--mustard); }
+.ftab .ket { font-weight: 500; font-size: 13px; color: var(--body); margin-left: 6px; }
+textarea.code { width: 100%; min-height: 500px; resize: vertical; font-family: var(--font-code); font-size: 13.5px; line-height: 1.6; background: var(--code-bg); color: var(--code-fg); border: 0; border-radius: 0 10px 10px 10px; padding: 14px 16px; tab-size: 4; white-space: pre; overflow: auto; }
+
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--ground); color: var(--navy); font: 600 15px var(--font); padding: 11px 22px; border-radius: 999px; cursor: pointer; transition: background .15s; }
+.btn:hover { background: #e4e4e4; }
+.btn.primary { background: var(--navy); color: #fff; }
+.btn.primary:hover { background: #2a3f80; }
+.btn.accent { background: var(--mustard); color: var(--navy); }
+.btn.accent:hover { background: #e2bb52; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.small { padding: 7px 16px; font-size: 14px; }
+input[type="file"] { display: none; }
+.small-print { font-size: 15px; color: var(--body); }
+.status-line { font-size: 14.5px; font-weight: 600; min-height: 1.4em; }
+.status-line.ok { color: var(--ok); }
+.status-line.bad { color: var(--bad); }
+
+.score-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.score { font-size: clamp(64px, 8vw, 104px); font-weight: 800; line-height: 0.9; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.score small { font-size: 28px; color: var(--mustard-text); font-weight: 700; letter-spacing: 0; }
+.verdict { font-weight: 600; padding: 4px 14px; border-radius: 999px; font-size: 14px; }
+.v-ok { background: var(--ok-soft); color: var(--ok); }
+.v-warn { background: var(--warn-soft); color: #8a6512; }
+.v-bad { background: var(--bad-soft); color: var(--bad); }
+.tests { display: grid; gap: 10px; }
+.test { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 14px; padding: 16px; background: var(--ground); border-radius: 16px; align-items: center; }
+.chip { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; background: var(--navy); color: #fff; }
+.chip.v-warn { background: var(--mustard); color: var(--navy); }
+.chip.v-bad { background: var(--bad); color: #fff; }
+.t-title { font-weight: 600; line-height: 1.35; }
+.t-score { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.t-note { grid-column: 2 / 4; font-size: 15px; color: var(--body); }
+.t-note ul { margin: 0; padding-left: 18px; }
+.test details { grid-column: 2 / 4; min-width: 0; }
+summary { cursor: pointer; font-size: 14px; color: var(--navy); font-weight: 600; text-decoration: underline; text-decoration-color: var(--mustard); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+pre.term { margin: 10px 0 0; background: var(--code-bg); color: var(--code-fg); font-family: var(--font-code); font-size: 13px; line-height: 1.6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; white-space: pre; }
+pre.term .warn { color: var(--code-in); }
+.bar { height: 6px; background: #e2e2e2; border-radius: 6px; overflow: hidden; grid-column: 2 / 4; }
+.bar i { display: block; height: 100%; background: var(--mustard); }
+
+.empty { display: grid; grid-template-columns: minmax(0, 1fr) 160px; gap: 16px; align-items: end; background: var(--ground); border-radius: 18px; padding: 24px 24px 0; }
+.empty-text { display: grid; gap: 10px; padding-bottom: 24px; color: var(--body); }
+.empty img { width: 100%; height: auto; display: block; }
+@media (max-width: 520px) { .empty { grid-template-columns: minmax(0, 1fr) 100px; padding: 18px 18px 0; } }
+
+.rules { counter-reset: r; display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rules li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; font-size: 15px; color: var(--body); align-items: start; }
+.rules li > span { min-width: 0; }
+.rules li::before { counter-increment: r; content: counter(r); font-weight: 700; font-size: 14px; background: var(--navy); color: #fff; border-radius: 50%; width: 32px; height: 32px; display: grid; place-items: center; }
+
+table.rubric, table.recap { width: 100%; border-collapse: collapse; font-size: 15px; }
+.rubric th, .recap th { background: var(--mustard); color: var(--navy); font-weight: 700; padding: 10px 12px; text-align: left; border: 1px solid var(--mustard); }
+.rubric { table-layout: fixed; }
+.rubric th:first-child { width: 64px; } .rubric th:last-child { width: 72px; }
+.rubric td { overflow-wrap: anywhere; padding: 9px 12px; border: 1px solid var(--line); color: var(--body); vertical-align: top; }
+.rubric td:first-child, .rubric td:last-child { font-weight: 700; color: var(--navy); text-align: center; }
+.rubric tr.total td { background: var(--ground); font-weight: 700; color: var(--navy); }
+
+.note-box { background: var(--warn-soft); color: var(--navy); border-radius: 12px; padding: 12px 16px; font-size: 14.5px; }
+.note-box.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* rekap */
+.login { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+@media (max-width: 700px) { .login { grid-template-columns: minmax(0, 1fr); } }
+.progress { height: 8px; background: var(--ground); border-radius: 8px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--mustard); width: 0; transition: width .2s; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stats span { background: var(--ground); border-radius: 16px; padding: 14px; display: grid; gap: 2px; font-size: 14px; color: var(--body); }
+.stats b { font-size: 28px; font-weight: 800; color: var(--navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kriteria { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+.krit-soal { display: grid; gap: 8px; align-content: start; }
+.krit-soal h3 { font-size: 15.5px; }
+.krit { display: grid; grid-template-columns: 34px minmax(0, 1fr) 46px; gap: 4px 10px; align-items: center; font-size: 13.5px; color: var(--body); }
+.krit .k { font-weight: 700; color: var(--navy); }
+.krit .p { text-align: right; font-weight: 700; color: var(--navy); font-variant-numeric: tabular-nums; }
+.krit .track { grid-column: 2 / 3; height: 8px; background: var(--ground); border-radius: 4px; overflow: hidden; }
+.krit .track i { display: block; height: 100%; background: var(--navy); border-radius: 4px; }
+.krit.low .track i { background: var(--bad); }
+.krit .lbl { grid-column: 2 / 4; line-height: 1.35; }
+.table-wrap { overflow-x: auto; background: var(--card); border-radius: 24px; padding: 18px; }
+.recap { font-variant-numeric: tabular-nums; }
+.recap th, .recap td { white-space: nowrap; }
+.recap td { padding: 10px 12px; border: 1px solid var(--line); color: var(--body); }
+.recap td.num, .recap th.num { text-align: center; }
+.recap td.total { font-weight: 800; font-size: 17px; color: var(--navy); }
+.recap td.npm { color: var(--navy); font-weight: 600; }
+.recap td.beda { background: var(--bad-soft); color: var(--bad); font-weight: 700; }
+.recap tbody tr { cursor: pointer; }
+.recap tbody tr:hover { background: var(--ground); }
+.recap tr.sel { background: var(--warn-soft); }
+.recap td.note { white-space: normal; min-width: 220px; font-size: 14px; }
+.toast { font-size: 14px; color: var(--ok); min-height: 1.2em; font-weight: 600; }
+.detail-soal { display: grid; gap: 14px; border-top: 2px solid var(--ground); padding-top: 18px; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+.cover-text > * { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; }
+.cover-text > :nth-child(2) { animation-delay: .08s; }
+.cover-text > :nth-child(3) { animation-delay: .16s; }
+.cover-text > :nth-child(4) { animation-delay: .24s; }
+.test { animation: rise .4s cubic-bezier(.2,.7,.2,1) both; }
+@media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header style="display:grid;gap:22px">
+    <div class="topbar"><span class="meet">Praktikum Pemrograman Komputer 2 · Review UAS</span><img src="maskot.png" alt="Maskot praktikum" width="103" height="74"></div>
+    <div class="cover">
+      <div class="cover-text">
+        <h1>Autograder</h1>
+        <p class="sub">Latihan Review UAS: Soal 1–5</p>
+        <p class="lede">Pilih soal, tempel kodemu, lalu klik <b>Nilai</b> untuk mengecek. Penilaian berjalan di browsermu memakai data uji milik grader. Kalau sudah puas, klik <b>Kumpulkan</b>: <span class="mark">NPM, nama, kode, dan nilaimu dikirim ke database asisten</span>. Klik Nilai saja tidak mengirim apa pun.</p>
+        <div class="engine" id="engine" data-state="loading" role="status"><span class="dot"></span><span id="engine-text">Menyiapkan Python dan SQLite di browser (±14 MB, sekali saja)…</span></div>
+      </div>
+      <div class="cover-art"><img src="karakter-sampul.webp" alt="Ilustrasi asisten praktikum menunjuk ke arah judul" width="631" height="640"></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-cek" aria-selected="true" aria-controls="view-cek">Cek & kumpulkan (praktikan)</button>
+      <button role="tab" id="tab-rekap" aria-selected="false" aria-controls="view-rekap">Rekap nilai (asisten)</button>
+    </div>
+  </header>
+
+  <!-- ============================================================ PRAKTIKAN -->
+  <section id="view-cek" role="tabpanel" aria-labelledby="tab-cek" class="stack">
+    <div class="panel">
+      <div class="ident">
+        <label class="field">NPM<input id="in-npm" inputmode="numeric" autocomplete="off" placeholder="mis. 120510240029"></label>
+        <label class="field">Nama<input id="in-nama" autocomplete="name" placeholder="Nama lengkap"></label>
+      </div>
+      <div class="soal-pick" id="soal-pick" role="group" aria-label="Pilih soal"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="stack">
+        <div class="panel">
+          <div class="actions" style="justify-content:space-between">
+            <h2 id="editor-title">Kode kamu</h2>
+            <div class="actions">
+              <label class="btn small" for="up-self">Buka .py / .zip</label>
+              <input type="file" id="up-self" accept=".zip,.py" multiple>
+            </div>
+          </div>
+          <div class="editor">
+            <div class="file-head" role="tablist" aria-label="File" id="file-head"></div>
+            <div id="editors"></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="btn-run" disabled>Nilai</button>
+            <button class="btn accent" id="btn-submit" disabled>Kumpulkan</button>
+            <button class="btn" id="btn-reset">Kembalikan template</button>
+          </div>
+          <p class="status-line" id="run-info" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="panel" id="result-panel" aria-live="polite">
+          <div class="empty" id="result-empty">
+            <div class="empty-text">
+              <h2>Belum dinilai</h2>
+              <p>Hasil muncul di sini: nilai, kriteria mana yang lolos, dan log pengujian (fungsi apa yang dipanggil grader dan apa hasilnya) supaya kamu tahu bagian mana yang salah.</p>
+            </div>
+            <img src="karakter-spesifikasi.webp" alt="Ilustrasi asisten praktikum menunjuk" width="516" height="560">
+          </div>
+          <div id="result" hidden></div>
+        </div>
+        <div class="panel">
+          <h2>Supaya bisa dinilai otomatis</h2>
+          <ol class="rules" id="rules"></ol>
+          <table class="rubric" aria-label="Rubrik penilaian">
+            <thead><tr><th style="text-align:center">Kode</th><th>Yang dinilai</th><th style="text-align:center">Poin</th></tr></thead>
+            <tbody id="rubric-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================ ASISTEN -->
+  <section id="view-rekap" role="tabpanel" aria-labelledby="tab-rekap" class="stack" hidden>
+    <div class="panel">
+      <p class="note-box bad" id="cfg-missing" hidden>Penyimpanan belum aktif: isi <code>SUPABASE_URL</code> dan <code>SUPABASE_KEY</code> di <code>config.js</code>, lalu jalankan <code>supabase.sql</code> di Supabase.</p>
+      <div id="login-box">
+        <h2 style="margin-bottom:14px">Masuk sebagai asisten</h2>
+        <form class="login" id="login-form">
+          <label class="field">Email<input id="in-email" type="email" autocomplete="username" required></label>
+          <label class="field">Password<input id="in-pass" type="password" autocomplete="current-password" required></label>
+          <button class="btn primary" type="submit" id="btn-login">Masuk</button>
+        </form>
+      </div>
+      <div id="session-box" hidden class="actions" style="justify-content:space-between">
+        <span class="small-print">Masuk sebagai <b id="who"></b></span>
+        <div class="actions">
+          <button class="btn primary" id="btn-load">Muat & nilai ulang</button>
+          <button class="btn" id="btn-csv" disabled>Unduh CSV</button>
+          <button class="btn" id="btn-copy" disabled>Salin ke Excel / Sheets</button>
+          <button class="btn small" id="btn-logout">Keluar</button>
+        </div>
+      </div>
+      <p class="status-line" id="rekap-info"></p>
+      <div class="progress" id="progress" hidden><i></i></div>
+      <p class="toast" id="toast"></p>
+    </div>
+
+    <div class="panel" id="sum-panel" hidden>
+      <div class="stats" id="stats"></div>
+      <h2>Kriteria yang paling banyak gagal</h2>
+      <p class="small-print">Persentase mahasiswa yang lolos penuh di tiap kriteria (dari pengumpulan terakhir mereka). Merah = di bawah 60%, kandidat untuk dibahas bersama.</p>
+      <div class="kriteria" id="kriteria"></div>
+    </div>
+
+    <div class="table-wrap" id="table-panel" hidden>
+      <table class="recap">
+        <thead id="recap-head"></thead>
+        <tbody id="recap-body"></tbody>
+      </table>
+    </div>
+    <div class="panel" id="detail-panel" hidden>
+      <div class="actions" style="justify-content:space-between"><h2 id="detail-title">Rincian</h2><button class="btn small" id="btn-detail-close">Tutup</button></div>
+      <div id="detail" class="stack"></div>
+    </div>
+  </section>
+</div>
+
+<script src="config.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script>
+(() => {
+  const PYO_CDN = "https://cdn.jsdelivr.net/npm/pyodide@0.26.4/";
+  const BASE = new URL("./", location.href).href;
+  const TIMEOUT_MS = 30000;
+  // Samakan dengan VERSI di grader.py. Ganti keduanya setiap grader diubah, supaya cache nilai ulang di rekap ikut diperbarui.
+  const VERSI = "2026-12-01";
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} },
+    del(k) { try { localStorage.removeItem(k); } catch {} },
+  };
+
+  /* ---------------- data soal ---------------- */
+  const SOAL = {
+    s1: { no: 1, judul: "OOP: Sistem Bioskop", files: [["bioskop.py", "program"]],
+      rubrik: [["1a", "Class dan atribut (list dibuat di __init__)", 8], ["1b", "Tambah studio, cari studio, tambah jadwal ke studio tertentu", 8],
+               ["1c", "Tambah penonton dan tolak kalau jadwal penuh", 6], ["1d", "tampilkan(): bioskop → studio → jadwal (terisi/kapasitas) → penonton", 6],
+               ["1e", "Program utama di blok if __name__ == \"__main__\" dan berjalan", 2]],
+      aturan: [
+        "Class <code>Penonton(nama)</code>, <code>Jadwal(film, jam, kapasitas)</code>, <code>Studio(nama)</code>, <code>Bioskop(nama)</code>. Atribut: <code>nama</code>; <code>film</code>, <code>jam</code>, <code>kapasitas</code>, <code>penonton</code>; <code>nama</code>, <code>jadwal</code>; <code>nama</code>, <code>studio</code>. Setiap list dibuat di dalam <code>__init__</code>.",
+        "<code>Jadwal.tambah_penonton(penonton)</code> → <code>True</code> kalau masuk, <code>False</code> kalau penuh. <code>Studio.tambah_jadwal(jadwal)</code>.",
+        "<code>Bioskop.tambah_studio(studio)</code>, <code>cari_studio(nama)</code> → objek Studio atau <code>None</code>, <code>tambah_jadwal(nama_studio, jadwal)</code> → <code>True</code>/<code>False</code>, <code>tampilkan()</code> mencetak dengan print (format <code>terisi/kapasitas</code>, mis. <code>3/3</code>).",
+        "Program utama ditaruh di <code>if __name__ == \"__main__\":</code>. Grader memakai data ujinya sendiri.",
+      ],
+      template: `class Penonton:
+    def __init__(self, nama):
+        # TODO: simpan nama
+        pass
+
+
+class Jadwal:
+    def __init__(self, film, jam, kapasitas):
+        # TODO: simpan film, jam, kapasitas, dan list penonton kosong
+        pass
+
+    def tambah_penonton(self, penonton):
+        # TODO: kalau penuh tampilkan pesan dan return False; kalau tidak, tambahkan lalu return True
+        pass
+
+
+class Studio:
+    def __init__(self, nama):
+        # TODO: simpan nama dan list jadwal kosong
+        pass
+
+    def tambah_jadwal(self, jadwal):
+        pass
+
+
+class Bioskop:
+    def __init__(self, nama):
+        # TODO: simpan nama dan list studio kosong
+        pass
+
+    def tambah_studio(self, studio):
+        pass
+
+    def cari_studio(self, nama):
+        # TODO: return objek Studio yang namanya cocok, atau None
+        pass
+
+    def tambah_jadwal(self, nama_studio, jadwal):
+        # TODO: cari studionya; kalau tidak ada tampilkan pesan dan return False
+        pass
+
+    def tampilkan(self):
+        # TODO: cetak bioskop, tiap studio, tiap jadwal (jam - film (terisi/kapasitas): penonton)
+        pass
+
+
+if __name__ == "__main__":
+    bioskop = Bioskop("Teazzi Cinema")
+    # TODO: buat data uji dari lembar soal, lalu panggil bioskop.tampilkan()
+` },
+    s2: { no: 2, judul: "FP: Laporan Kedai Kopi", files: [["kopi_fp.py", "program"]],
+      rubrik: [["2A", "A. total_selesai(daftar) dengan filter, map, sum", 5], ["2B", "B. menu_per_kategori(daftar, kategori) dengan filter dan map", 5],
+               ["2C", "C. beri_promo(daftar, persen) tanpa mutasi", 5], ["2D", "D. hitung_batal(daftar) sebagai pure function", 5]],
+      aturan: [
+        "Fungsi <code>total_selesai(daftar)</code>, <code>menu_per_kategori(daftar, kategori)</code>, <code>beri_promo(daftar, persen)</code>, <code>hitung_batal(daftar)</code>.",
+        "A dan B tanpa <code>for</code>/<code>while</code>: pakai <code>filter</code>, <code>map</code>, <code>sum</code>, dan <code>lambda</code>.",
+        "Data selalu masuk lewat parameter. Grader memanggil fungsimu dengan list pesanan lain, jadi jangan memakai variabel <code>pesanan</code> di dalam fungsi, dan jangan pakai <code>global</code>.",
+        "<code>beri_promo</code> mengembalikan list baru; harga dibulatkan ke bawah <code>harga * (100 - persen) // 100</code>; data asli tidak boleh berubah (<code>.copy()</code>).",
+      ],
+      template: `pesanan = [
+    {"menu": "Kopi Susu",    "kategori": "Kopi",     "harga": 22000, "status": "selesai"},
+    {"menu": "Americano",    "kategori": "Kopi",     "harga": 18000, "status": "selesai"},
+    {"menu": "Matcha Latte", "kategori": "Non-Kopi", "harga": 25000, "status": "batal"},
+    {"menu": "Croissant",    "kategori": "Makanan",  "harga": 20000, "status": "selesai"},
+    {"menu": "Kopi Susu",    "kategori": "Kopi",     "harga": 22000, "status": "batal"},
+    {"menu": "Cokelat",      "kategori": "Non-Kopi", "harga": 23000, "status": "selesai"},
+]
+
+
+def total_selesai(daftar):
+    # TODO A: filter yang selesai, map ke harga, lalu sum. Tanpa for.
+    pass
+
+
+def menu_per_kategori(daftar, kategori):
+    # TODO B: nama menu yang selesai di kategori ini. Tanpa for.
+    pass
+
+
+def beri_promo(daftar, persen):
+    # TODO C: list baru, harga dipotong persen%. Data asli tidak boleh berubah.
+    pass
+
+
+def hitung_batal(daftar):
+    # TODO D: jumlah pesanan batal, pure function (tanpa global)
+    pass
+
+
+if __name__ == "__main__":
+    print("A.", total_selesai(pesanan))
+    print("B.", menu_per_kategori(pesanan, "Kopi"))
+    print("C.", total_selesai(beri_promo(pesanan, 10)), "| harga asli pesanan[0]:", pesanan[0]["harga"])
+    print("D.", hitung_batal(pesanan), hitung_batal(pesanan))
+` },
+    s3: { no: 3, judul: "Statistik Nilai", files: [["statistik_nilai.py", "program"]],
+      rubrik: [["3a", "Fungsi terbesar, terkecil, rata_rata, lulus, unik (return hasil)", 5], ["3b", "baca_nilai(teks): ubah teks jadi list int, ValueError kalau salah", 4],
+               ["3c", "main(): try-except ValueError, ulangi input, finally", 6]],
+      aturan: [
+        "Fungsi <code>baca_nilai(teks)</code>, <code>terbesar(daftar)</code>, <code>terkecil(daftar)</code>, <code>rata_rata(daftar)</code>, <code>lulus(daftar)</code>, <code>unik(daftar)</code>, dan <code>main()</code>.",
+        "<code>baca_nilai(\"80 75 90\")</code> → <code>[80, 75, 90]</code>. Teks kosong atau ada yang bukan angka → <code>ValueError</code> (biarkan error-nya keluar dari <code>baca_nilai</code>).",
+        "Fungsi perhitungan me-<b>return</b> hasil. <code>rata_rata</code> dibulatkan <code>round(..., 1)</code>, <code>lulus</code> = nilai ≥ 60, <code>unik</code> urutannya sesuai urutan muncul.",
+        "<code>input()</code> hanya di dalam <code>main()</code>. <code>main()</code> mengulang input sampai benar (try-except ValueError), memakai <code>finally</code>, dan dipanggil dari <code>if __name__ == \"__main__\":</code>.",
+      ],
+      template: `def baca_nilai(teks):
+    # TODO: ubah "80 75 90" jadi [80, 75, 90]; kosong atau bukan angka -> ValueError
+    pass
+
+
+def terbesar(daftar):
+    pass
+
+
+def terkecil(daftar):
+    pass
+
+
+def rata_rata(daftar):
+    # TODO: 1 angka desimal
+    pass
+
+
+def lulus(daftar, batas=60):
+    pass
+
+
+def unik(daftar):
+    # TODO: tanpa duplikat, urutan sesuai urutan muncul
+    pass
+
+
+def main():
+    # TODO: ulangi input sampai benar (try-except ValueError), cetak laporan, finally cetak garis
+    pass
+
+
+if __name__ == "__main__":
+    main()
+` },
+    s4: { no: 4, judul: "Database: Perpustakaan", files: [["db_perpus.py", "modul"], ["main.py", "program utama"]],
+      rubrik: [["4a", "Struktur: main.py memanggil db_perpus.py tanpa menulis SQL", 4], ["4b", "CRUD db_perpus.py: tabel, tambah, lihat, cari, ubah, hapus, query aman", 8],
+               ["4c", "pinjam(id_buku) di main.py dengan keyword global", 4], ["4d", "if __name__ == \"__main__\" di db_perpus.py", 2], ["4e", "python main.py: output sesuai contoh", 2]],
+      aturan: [
+        "<code>NAMA_DB = \"perpus.db\"</code>, <code>koneksi()</code>, <code>buat_tabel()</code> dengan <code>CREATE TABLE IF NOT EXISTS buku</code> (kolom <code>id, judul, penulis, stok</code>).",
+        "<code>tambah_buku(judul, penulis, stok)</code>; <code>lihat_buku()</code> → list tuple <code>(id, judul, penulis, stok)</code> urut id; <code>cari_penulis(penulis)</code> → list tuple <code>(judul, stok)</code>; <code>stok_habis()</code> → list tuple <code>(judul,)</code>; <code>ambil_stok(id_buku)</code> → angka atau <code>None</code>; <code>ubah_stok(id_buku, stok_baru)</code> dan <code>hapus_buku(id_buku)</code> → <code>cursor.rowcount</code>.",
+        "Pakai <code>?</code> + tuple, <code>commit()</code> setiap mengubah data, dan <code>WHERE</code> di UPDATE/DELETE. Kode uji di <code>db_perpus.py</code> masuk <code>if __name__ == \"__main__\":</code>.",
+        "<code>main.py</code>: <code>import db_perpus as db</code>, <code>total_peminjaman = 0</code>, <code>pinjam(id_buku)</code> → <code>True</code>/<code>False</code> dengan keyword <code>global</code>. Program utamanya di <code>if __name__ == \"__main__\":</code>.",
+      ],
+      template: `import sqlite3
+
+NAMA_DB = "perpus.db"
+
+
+def koneksi():
+    return sqlite3.connect(NAMA_DB)
+
+
+def buat_tabel():
+    # TODO: CREATE TABLE IF NOT EXISTS buku (id, judul, penulis, stok), lalu commit
+    pass
+
+
+def tambah_buku(judul, penulis, stok):
+    pass
+
+
+def lihat_buku():
+    pass
+
+
+def cari_penulis(penulis):
+    pass
+
+
+def ambil_stok(id_buku):
+    pass
+
+
+def ubah_stok(id_buku, stok_baru):
+    pass
+
+
+def hapus_buku(id_buku):
+    pass
+
+
+def stok_habis():
+    pass
+
+
+if __name__ == "__main__":
+    buat_tabel()
+    print(lihat_buku())
+`,
+      template2: `import db_perpus as db
+
+total_peminjaman = 0
+
+
+def pinjam(id_buku):
+    # TODO: pakai global; stok ada dan > 0 -> kurangi 1, total naik 1, return True; selain itu return False
+    pass
+
+
+if __name__ == "__main__":
+    db.buat_tabel()
+    # TODO: isi 4 buku, tampilkan, pinjam id 2, 2, 4, 99, cetak "Total peminjaman: ..." dan "Sisa buku: ..."
+` },
+    s5: { no: 5, judul: "Tkinter: Kasir Mini", files: [["kasir.py", "program"]],
+      rubrik: [["5a", "Jendela dan widget (class AppKasir, satu layout manager)", 4], ["5b", "Tambah dan hapus item, total selalu benar", 5],
+               ["5c", "messagebox untuk menu kosong, harga bukan angka, hapus tanpa pilihan", 4], ["5d", "Enter = klik Tambah (bind), command tanpa kurung", 2]],
+      aturan: [
+        "<code>class AppKasir</code> dibuat lewat <code>AppKasir(root)</code>; judul <code>\"Kasir Mini\"</code> dan <code>geometry()</code> diatur.",
+        "Buat Entry nama menu lebih dulu, baru Entry harga. Tombol bertuliskan <code>Tambah</code> dan <code>Hapus</code>, satu Listbox, Label total berawalan <code>Total</code>.",
+        "Format item <code>Kopi Susu - Rp22000</code>, label <code>Total: Rp42000</code>. Error lewat <code>messagebox</code>: menu kosong, harga bukan angka, Hapus tanpa memilih item. Enter = Tambah (<code>bind(\"&lt;Return&gt;\", ...)</code>).",
+        "<code>root = tk.Tk()</code>, <code>AppKasir(root)</code>, <code>root.mainloop()</code> di <code>if __name__ == \"__main__\":</code>. Grader memakai tkinter tiruan tanpa jendela, jadi jalankan juga di laptopmu untuk melihat tampilannya.",
+      ],
+      template: `import tkinter as tk
+from tkinter import messagebox
+
+
+class AppKasir:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Kasir Mini")
+        self.root.geometry("360x340")
+        self.harga = []
+        # TODO: Entry menu, Entry harga, tombol Tambah & Hapus, Listbox, Label "Total: Rp0", bind Enter
+
+    def tambah(self):
+        pass
+
+    def hapus(self):
+        pass
+
+
+if __name__ == "__main__":
+    root = tk.Tk()
+    AppKasir(root)
+    root.mainloop()
+` },
+  };
+  const ID_SOAL = Object.keys(SOAL);
+  for (const id of ID_SOAL) SOAL[id].maks = SOAL[id].rubrik.reduce((s, r) => s + r[2], 0);
+  const tplFor = (id, i) => (i === 0 ? SOAL[id].template : SOAL[id].template2);
+
+  /* ---------------- jembatan SQLite (sql.js) untuk modul sqlite3 tiruan ---------------- */
+  function buatJembatanSQL(SQL) {
+    const dbs = new Map();
+    let n = 0;
+    let kunciPtr = null;
+    const fnTipe = SQL._sqlite3_column_type;
+    try {
+      const d = new SQL.Database();
+      const s = d.prepare("SELECT 1.5");
+      s.step();
+      for (const k of Object.keys(s)) {
+        if (typeof s[k] === "number" && s[k] > 0 && fnTipe(s[k], 0) === 2) { kunciPtr = k; break; }
+      }
+      s.free(); d.close();
+    } catch (e) { kunciPtr = null; }
+    const tipeKolom = kunciPtr && fnTipe ? (stmt, i) => fnTipe(stmt[kunciPtr], i) : null;
+    const err = (e) => JSON.stringify({ error: String((e && e.message) || e) });
+    return {
+      open(bytes) {
+        const data = bytes && bytes.length ? new Uint8Array(bytes) : null;
+        const db = data ? new SQL.Database(data) : new SQL.Database();
+        const id = ++n;
+        dbs.set(id, db);
+        return id;
+      },
+      run(id, sql, paramsJson) {
+        const db = dbs.get(id);
+        if (!db) return err("database tidak terbuka");
+        let stmt;
+        try { stmt = db.prepare(sql); } catch (e) { return err(e); }
+        try {
+          const params = JSON.parse(paramsJson);
+          if (Array.isArray(params) ? params.length : Object.keys(params).length) stmt.bind(params);
+          const cols = stmt.getColumnNames();
+          const rows = [];
+          while (stmt.step()) {
+            const r = stmt.get();
+            for (let i = 0; i < r.length; i++) {
+              if (r[i] instanceof Uint8Array) r[i] = { b: Array.from(r[i]) };
+              else if (typeof r[i] === "number" && tipeKolom && tipeKolom(stmt, i) === 2) r[i] = { f: r[i] };
+            }
+            rows.push(r);
+          }
+          const changes = db.getRowsModified();
+          const res = db.exec("SELECT last_insert_rowid()");
+          const last = res.length ? res[0].values[0][0] : 0;
+          return JSON.stringify({ cols, rows, changes, last });
+        } catch (e) {
+          return err(e);
+        } finally {
+          try { stmt.free(); } catch (e) { /* sudah dibebaskan */ }
+        }
+      },
+      exec(id, sql) {
+        try { dbs.get(id).exec(sql); return ""; } catch (e) { return String((e && e.message) || e); }
+      },
+      exportDb(id) { return dbs.get(id).export(); },
+      close(id) { const d = dbs.get(id); if (d) { try { d.close(); } catch (e) { /* abaikan */ } dbs.delete(id); } },
+      version() {
+        const d = new SQL.Database();
+        try { return d.exec("SELECT sqlite_version()")[0].values[0][0]; } finally { d.close(); }
+      },
+    };
+  }
+
+  /* ---------------- mesin Python (Pyodide di worker, cadangan di main thread) ---------------- */
+  async function stdlibURL(base) {
+    const t = await (await fetch(base + "stdlib.js")).text();
+    const b64 = t.slice(t.indexOf('"') + 1, t.lastIndexOf('"'));
+    const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bin], { type: "application/zip" }));
+  }
+  async function siapkanPython(base, loadPyodideFn, initSqlJsFn, scope) {
+    const SQL = await initSqlJsFn({ locateFile: (f) => base + f });
+    scope.SQLB = buatJembatanSQL(SQL);
+    const py = await loadPyodideFn({ indexURL: base, stdLibURL: await stdlibURL(base) });
+    const ambil = async (f) => (await fetch(base + f + "?v=" + encodeURIComponent(scope.VERSI_GRADER || "1"))).text();
+    py.FS.mkdirTree("/home/pyodide/sqlite3");
+    py.FS.writeFile("/home/pyodide/sqlite3/__init__.py", await ambil("sqlite3_shim.py"));
+    py.FS.writeFile("/home/pyodide/faketk.py", await ambil("faketk.py"));
+    py.FS.writeFile("/home/pyodide/grader.py", await ambil("grader.py"));
+    py.runPython("import sys, json; sys.path.insert(0, '/home/pyodide'); import sqlite3, grader");
+    return py;
+  }
+  const WORKER_SRC = `
+    ${buatJembatanSQL.toString()}
+    ${stdlibURL.toString()}
+    ${siapkanPython.toString()}
+    let py = null;
+    self.onmessage = async (e) => {
+      const m = e.data;
+      if (m.type === "init") {
+        try {
+          importScripts(m.cdn + "pyodide.js", m.cdn + "pyodide.asm.js", m.base + "sql-wasm.js");
+          self.VERSI_GRADER = m.versi;
+          py = await siapkanPython(m.base, loadPyodide, initSqlJs, self);
+          postMessage({ type: "ready" });
+        } catch (err) { postMessage({ type: "fail", error: String(err && err.message || err) }); }
+      } else if (m.type === "grade") {
+        try {
+          py.globals.set("S", m.soal);
+          py.globals.set("F", m.files);
+          const out = py.runPython("grader.nilai_json(S, F)");
+          postMessage({ type: "result", id: m.id, result: JSON.parse(out) });
+        } catch (err) { postMessage({ type: "result", id: m.id, error: String(err && err.message || err) }); }
+      }
+    };`;
+
+  const engine = {
+    mode: null, worker: null, py: null, pending: new Map(), seq: 0, readyP: null,
+    setStatus(state, text) { $("engine").dataset.state = state; $("engine-text").textContent = text; },
+    start() {
+      this.readyP = this.startWorker().catch((err) => {
+        console.warn("Worker gagal, pindah ke main thread:", err);
+        return this.startMain();
+      }).then(() => {
+        this.setStatus("ready", "Python dan SQLite siap" + (this.mode === "main" ? " (mode sederhana)" : ""));
+        document.dispatchEvent(new Event("engine-ready"));
+      }).catch((err) => {
+        this.setStatus("fail", "Python gagal dimuat: " + err + ". Muat ulang halaman.");
+        throw err;
+      });
+      return this.readyP;
+    },
+    startWorker() {
+      return new Promise((resolve, reject) => {
+        let w;
+        try { w = new Worker(URL.createObjectURL(new Blob([WORKER_SRC], { type: "text/javascript" }))); }
+        catch (err) { reject(err); return; }
+        const t = setTimeout(() => { w.terminate(); reject("timeout"); }, 120000);
+        w.onerror = (ev) => { clearTimeout(t); w.terminate(); reject(ev.message || "worker error"); };
+        w.onmessage = (e) => {
+          const m = e.data;
+          if (m.type === "ready") { clearTimeout(t); this.worker = w; this.mode = "worker"; w.onmessage = (ev) => this.onResult(ev.data); w.onerror = null; resolve(); }
+          else if (m.type === "fail") { clearTimeout(t); w.terminate(); reject(m.error); }
+        };
+        w.postMessage({ type: "init", cdn: PYO_CDN, base: BASE, versi: VERSI });
+      });
+    },
+    async startMain() {
+      const load = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej("gagal memuat " + src); document.head.appendChild(s); });
+      if (typeof loadPyodide !== "function") { await load(PYO_CDN + "pyodide.js"); await load(PYO_CDN + "pyodide.asm.js"); }
+      if (typeof initSqlJs !== "function") await load(BASE + "sql-wasm.js");
+      window.VERSI_GRADER = VERSI;
+      this.py = await siapkanPython(BASE, loadPyodide, initSqlJs, window);
+      this.mode = "main";
+    },
+    onResult(m) {
+      const p = this.pending.get(m.id);
+      if (!p) return;
+      clearTimeout(p.timer); this.pending.delete(m.id);
+      m.error ? p.reject(m.error) : p.resolve(m.result);
+    },
+    async grade(soal, files) {
+      await this.readyP;
+      const data = JSON.stringify(files);
+      if (this.mode === "main") {
+        await new Promise((r) => setTimeout(r, 30));
+        this.py.globals.set("S", soal);
+        this.py.globals.set("F", data);
+        return JSON.parse(this.py.runPython("grader.nilai_json(S, F)"));
+      }
+      const id = ++this.seq;
+      return new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          this.pending.delete(id);
+          this.worker.terminate();
+          this.setStatus("loading", "Memulai ulang Python setelah program macet…");
+          this.readyP = this.startWorker().then(() => this.setStatus("ready", "Python dan SQLite siap"));
+          resolve(hangResult(soal));
+        }, TIMEOUT_MS);
+        this.pending.set(id, { resolve, reject, timer });
+        this.worker.postMessage({ type: "grade", id, soal, files: data });
+      });
+    },
+  };
+
+  function hangResult(soal) {
+    return {
+      soal, total: 0, maks: SOAL[soal].maks, macet: true, versi: VERSI,
+      tes: SOAL[soal].rubrik.map(([kode, judul, bobot]) => ({ kode, judul, bobot, skor: 0, transkrip: "",
+        catatan: "Program macet lebih dari 30 detik (kemungkinan infinite loop)." })),
+    };
+  }
+
+  /* ---------------- Supabase ---------------- */
+  const CFG = window.KONFIG || {};
+  const adaDB = !!(CFG.SUPABASE_URL && CFG.SUPABASE_KEY && window.supabase);
+  const sb = adaDB ? window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_KEY, {
+    auth: { persistSession: true, storageKey: "rv-auth", autoRefreshToken: true },
+  }) : null;
+
+  /* ---------------- tampilan hasil ---------------- */
+  function verdict(total, maks) {
+    const p = maks ? total / maks : 0;
+    if (p >= 1) return ["v-ok", "Lolos semua kriteria"];
+    if (p >= 0.85) return ["v-ok", "Lolos hampir semua kriteria"];
+    if (p >= 0.6) return ["v-warn", "Sebagian kriteria belum lolos"];
+    return ["v-bad", "Masih banyak kriteria yang belum lolos"];
+  }
+  const renderTranscript = (t) => esc(t).replace(/^(.*\(!\).*)$/gm, '<span class="warn">$1</span>');
+  function renderResult(res, el, ekstra = "") {
+    const [cls, txt] = verdict(res.total, res.maks);
+    const rows = res.tes.map((t, i) => {
+      const pct = t.bobot ? Math.round((t.skor / t.bobot) * 100) : 0;
+      const chipCls = t.skor === t.bobot ? "v-ok" : t.skor > 0 ? "v-warn" : "v-bad";
+      const notes = String(t.catatan || "").split("; ").filter(Boolean).map((n) => `<li>${esc(n)}</li>`).join("");
+      const tr = t.transkrip ? `<details><summary>Lihat log pengujian</summary><pre class="term">${renderTranscript(t.transkrip)}</pre></details>` : "";
+      return `<div class="test" style="animation-delay:${i * 0.05}s">
+        <span class="chip ${chipCls}">${esc(t.kode)}</span>
+        <span class="t-title">${esc(t.judul)}</span>
+        <span class="t-score">${t.skor}/${t.bobot}</span>
+        <div class="bar"><i style="width:${pct}%"></i></div>
+        <div class="t-note"><ul>${notes}</ul></div>
+        ${tr}
+      </div>`;
+    }).join("");
+    el.innerHTML = `${ekstra}<div class="score-head"><span class="score">${res.total}<small>/${res.maks}</small></span><span class="verdict ${cls}">${txt}</span></div>
+      ${res.macet ? '<p class="note-box">Program tidak selesai dalam 30 detik. Periksa apakah ada <code>while True</code> yang tidak pernah berhenti.</p>' : ""}
+      <div class="tests">${rows}</div>`;
+  }
+
+  /* ---------------- tab ---------------- */
+  function showTab(name) {
+    const cek = name !== "rekap";
+    $("tab-cek").setAttribute("aria-selected", cek); $("tab-rekap").setAttribute("aria-selected", !cek);
+    $("view-cek").hidden = !cek; $("view-rekap").hidden = cek;
+    store.set("rv-tab", name);
+  }
+  $("tab-cek").onclick = () => showTab("cek");
+  $("tab-rekap").onclick = () => showTab("rekap");
+  showTab(location.hash === "#rekap" ? "rekap" : store.get("rv-tab") || "cek");
+
+  /* ---------------- identitas ---------------- */
+  const inNpm = $("in-npm"), inNama = $("in-nama");
+  inNpm.value = store.get("rv-npm") || "";
+  inNama.value = store.get("rv-nama") || "";
+  inNpm.addEventListener("input", () => { inNpm.value = inNpm.value.replace(/\D/g, ""); store.set("rv-npm", inNpm.value); inNpm.removeAttribute("aria-invalid"); if (typeof renderPick === "function") renderPick(); });
+  inNama.addEventListener("input", () => { store.set("rv-nama", inNama.value); inNama.removeAttribute("aria-invalid"); });
+
+  /* ---------------- pilihan soal + editor ---------------- */
+  let aktif = store.get("rv-soal") || "s1";
+  if (!SOAL[aktif]) aktif = "s1";
+  let fileAktif = 0;
+  const hasilTerakhir = {};          // soal -> {res, kodeKey}
+  const kunciSimpan = (id, nama) => `rv-src-${id}-${nama}`;
+  // status "Terkumpul" disimpan per NPM, supaya di komputer lab bersama tidak tertukar antarpraktikan
+  const kunciKumpul = () => "rv-kumpul-" + (inNpm.value.trim() || "-");
+  const bacaKumpul = () => { try { return JSON.parse(store.get(kunciKumpul()) || "{}"); } catch { return {}; } };
+
+  function renderPick() {
+    const kumpulan = bacaKumpul();
+    $("soal-pick").innerHTML = ID_SOAL.map((id) => {
+      const s = SOAL[id], k = kumpulan[id];
+      return `<button type="button" data-soal="${id}" aria-pressed="${id === aktif}"><b>Soal ${s.no}</b>${esc(s.judul)}<span class="pt">${s.maks} poin</span>${k ? `<span class="st">Terkumpul ${k.nilai}/${s.maks}</span>` : ""}</button>`;
+    }).join("");
+  }
+  $("soal-pick").addEventListener("click", (e) => { const b = e.target.closest("button[data-soal]"); if (b) pilihSoal(b.dataset.soal); });
+
+  function textareas() { return [...$("editors").querySelectorAll("textarea")]; }
+  function kodeSekarang() {
+    const f = {};
+    SOAL[aktif].files.forEach(([nama], i) => { f[nama] = textareas()[i].value; });
+    return f;
+  }
+  function pilihSoal(id) {
+    aktif = id; fileAktif = 0; store.set("rv-soal", id);
+    const s = SOAL[id];
+    renderPick();
+    $("editor-title").textContent = `Soal ${s.no}: ${s.judul}`;
+    $("file-head").innerHTML = s.files.map(([nama, ket], i) => `<button class="ftab" role="tab" data-i="${i}" aria-selected="${i === 0}">${esc(nama)}<span class="ket">${esc(ket)}</span></button>`).join("");
+    $("editors").innerHTML = s.files.map(([nama], i) => `<textarea class="code" spellcheck="false" aria-label="Isi ${esc(nama)}" ${i ? "hidden" : ""}></textarea>`).join("");
+    textareas().forEach((ta, i) => {
+      const key = kunciSimpan(id, s.files[i][0]);
+      ta.value = store.get(key) ?? tplFor(id, i);
+      ta.addEventListener("keydown", (e) => { if (e.key === "Tab" && !e.shiftKey) { e.preventDefault(); ta.setRangeText("    ", ta.selectionStart, ta.selectionEnd, "end"); } });
+      ta.addEventListener("input", () => { store.set(key, ta.value); perbaruiTombol(); });
+    });
+    $("rules").innerHTML = s.aturan.map((a) => `<li><span>${a}</span></li>`).join("");
+    $("rubric-body").innerHTML = s.rubrik.map(([k, j, b]) => `<tr><td>${k}</td><td>${esc(j)}</td><td>${b}</td></tr>`).join("") +
+      `<tr class="total"><td></td><td>Total</td><td>${s.maks}</td></tr>`;
+    const h = hasilTerakhir[id];
+    if (h) { $("result-empty").hidden = true; $("result").hidden = false; renderResult(h.res, $("result")); }
+    else { $("result-empty").hidden = false; $("result").hidden = true; }
+    setInfo("");
+    perbaruiTombol();
+  }
+  $("file-head").addEventListener("click", (e) => {
+    const b = e.target.closest(".ftab"); if (!b) return;
+    fileAktif = +b.dataset.i;
+    [...$("file-head").children].forEach((x, i) => x.setAttribute("aria-selected", i === fileAktif));
+    textareas().forEach((ta, i) => { ta.hidden = i !== fileAktif; });
+  });
+
+  const kodeKey = () => JSON.stringify(kodeSekarang());
+  function perbaruiTombol() {
+    const siap = engine.mode !== null;
+    $("btn-run").disabled = !siap;
+    $("btn-submit").disabled = !siap || !adaDB;
+    $("btn-submit").title = adaDB ? "" : "Penyimpanan belum diaktifkan asisten";
+  }
+  function setInfo(msg, kind = "") { const el = $("run-info"); el.textContent = msg; el.className = "status-line " + kind; }
+
+  let resetArmed = false;
+  $("btn-reset").onclick = () => {
+    if (!resetArmed) { resetArmed = true; $("btn-reset").textContent = "Klik lagi: kode diganti template"; setTimeout(() => { resetArmed = false; $("btn-reset").textContent = "Kembalikan template"; }, 3000); return; }
+    resetArmed = false; $("btn-reset").textContent = "Kembalikan template";
+    SOAL[aktif].files.forEach(([nama], i) => { store.del(kunciSimpan(aktif, nama)); textareas()[i].value = tplFor(aktif, i); });
+    perbaruiTombol();
+  };
+
+  async function nilaiSekarang() {
+    const t0 = performance.now();
+    const res = await engine.grade(aktif, kodeSekarang());
+    hasilTerakhir[aktif] = { res, kodeKey: kodeKey() };
+    $("result-empty").hidden = true; $("result").hidden = false;
+    renderResult(res, $("result"));
+    if (window.matchMedia("(max-width: 900px)").matches) $("result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    return { res, detik: (performance.now() - t0) / 1000 };
+  }
+
+  document.addEventListener("engine-ready", perbaruiTombol);
+  $("btn-run").onclick = async () => {
+    const btn = $("btn-run");
+    btn.disabled = true; btn.textContent = "Menilai…"; setInfo("");
+    try {
+      const { detik } = await nilaiSekarang();
+      setInfo(`Selesai dalam ${detik.toFixed(1)} detik. Belum dikumpulkan.`);
+    } catch (err) { setInfo("Penilaian gagal: " + err, "bad"); }
+    finally { btn.textContent = "Nilai"; perbaruiTombol(); }
+  };
+
+  $("btn-submit").onclick = async () => {
+    const npm = inNpm.value.trim(), nama = inNama.value.trim().replace(/\s+/g, " ");
+    if (!/^\d{6,15}$/.test(npm)) { inNpm.setAttribute("aria-invalid", "true"); inNpm.focus(); setInfo("Isi NPM dulu (6–15 digit angka).", "bad"); return; }
+    if (nama.length < 2 || nama.length > 80) { inNama.setAttribute("aria-invalid", "true"); inNama.focus(); setInfo("Isi nama lengkap dulu.", "bad"); return; }
+    const btn = $("btn-submit");
+    btn.disabled = true; btn.textContent = "Mengumpulkan…";
+    try {
+      let h = hasilTerakhir[aktif];
+      if (!h || h.kodeKey !== kodeKey()) { setInfo("Menilai kode terbaru dulu…"); await nilaiSekarang(); h = hasilTerakhir[aktif]; }
+      const res = h.res;
+      const { error } = await sb.from("pengumpulan").insert({
+        npm, nama, soal: aktif, kode: kodeSekarang(), nilai_klien: res.total,
+        rincian_klien: res.tes.map((t) => ({ kode: t.kode, skor: t.skor })), versi_grader: res.versi || VERSI,
+      });
+      if (error) throw error.message || error;
+      const waktu = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      const kumpulan = bacaKumpul();
+      kumpulan[aktif] = { nilai: res.total, waktu };
+      store.set(kunciKumpul(), JSON.stringify(kumpulan));
+      renderPick();
+      setInfo(`Terkumpul pukul ${waktu} dengan nilai ${res.total}/${res.maks}. Boleh dikumpulkan lagi; yang dipakai pengumpulan terakhir.`, "ok");
+    } catch (err) {
+      setInfo("Gagal mengumpulkan: " + err + ". Cek koneksi internet lalu coba lagi.", "bad");
+    } finally { btn.textContent = "Kumpulkan"; perbaruiTombol(); }
+  };
+
+  /* ---------------- unggah file ---------------- */
+  const bukanSampah = (f) => !f.dir && !f.name.includes("__MACOSX") && !f.name.split("/").pop().startsWith("._");
+  $("up-self").onchange = async (e) => {
+    const s = SOAL[aktif], nama = s.files.map(([n]) => n.toLowerCase());
+    const pesan = [];
+    const pasang = (fname, isi) => {
+      let i = nama.indexOf(fname.split("/").pop().toLowerCase());
+      if (i < 0 && s.files.length === 1) i = 0;
+      if (i < 0) { pesan.push(`${fname} tidak dipakai di soal ini`); return; }
+      textareas()[i].value = isi; store.set(kunciSimpan(aktif, s.files[i][0]), isi);
+    };
+    for (const f of e.target.files) {
+      if (/\.zip$/i.test(f.name)) {
+        try {
+          const zip = await JSZip.loadAsync(f);
+          const py = Object.values(zip.files).filter((x) => bukanSampah(x) && /\.py$/i.test(x.name));
+          for (const n of nama) {
+            const cocok = py.filter((x) => x.name.split("/").pop().toLowerCase() === n).sort((a, b) => a.name.split("/").length - b.name.split("/").length)[0];
+            if (cocok) pasang(cocok.name, await cocok.async("string")); else pesan.push(`zip tidak berisi ${n}`);
+          }
+        } catch { pesan.push(`${f.name} tidak bisa dibuka`); }
+      } else if (/\.py$/i.test(f.name)) pasang(f.name, await f.text());
+    }
+    setInfo(pesan.length ? "Perhatian: " + pesan.join(", ") + "." : "File dimuat.", pesan.length ? "bad" : "");
+    e.target.value = "";
+    perbaruiTombol();
+  };
+
+  /* ================================================================ REKAP ASISTEN */
+  const CACHE_KEY = "rv-cache";
+  let cache = {};
+  try { cache = JSON.parse(store.get(CACHE_KEY) || "{}"); } catch { cache = {}; }
+  let baris = [];               // semua baris pengumpulan
+  let rekap = new Map();        // npm -> {npm, nama, soal: {s1: {row, res, jumlah}}}
+  let selected = null;
+
+  function toast(msg) { $("toast").textContent = msg; setTimeout(() => { if ($("toast").textContent === msg) $("toast").textContent = ""; }, 4000); }
+  function rekapInfo(msg, kind = "") { const el = $("rekap-info"); el.textContent = msg; el.className = "status-line " + kind; }
+
+  async function cekSesi() {
+    if (!adaDB) { $("cfg-missing").hidden = false; $("login-box").hidden = true; return; }
+    const { data } = await sb.auth.getSession();
+    const s = data && data.session;
+    $("login-box").hidden = !!s; $("session-box").hidden = !s;
+    if (s) $("who").textContent = s.user.email;
+  }
+  $("login-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = $("btn-login"); btn.disabled = true; rekapInfo("Masuk…");
+    const { error } = await sb.auth.signInWithPassword({ email: $("in-email").value.trim(), password: $("in-pass").value });
+    btn.disabled = false; $("in-pass").value = "";
+    if (error) { rekapInfo("Gagal masuk: " + error.message, "bad"); return; }
+    rekapInfo(""); cekSesi();
+  });
+  $("btn-logout").onclick = async () => { await sb.auth.signOut(); rekap.clear(); baris = []; renderRekap(); cekSesi(); rekapInfo("Sudah keluar."); };
+
+  async function ambilSemua() {
+    const out = [];
+    for (let dari = 0; ; dari += 1000) {
+      const { data, error } = await sb.from("pengumpulan").select("*").order("id", { ascending: true }).range(dari, dari + 999);
+      if (error) throw error.message || error;
+      out.push(...data);
+      if (data.length < 1000) break;
+    }
+    return out;
+  }
+
+  const ringkas = (res) => ({ total: res.total, maks: res.maks, macet: !!res.macet, tes: res.tes.map((t) => ({ kode: t.kode, judul: t.judul, bobot: t.bobot, skor: t.skor, catatan: t.catatan })) });
+
+  $("btn-load").onclick = async () => {
+    const btn = $("btn-load"); btn.disabled = true;
+    try {
+      rekapInfo("Mengambil data pengumpulan…");
+      baris = await ambilSemua();
+      if (!baris.length) { rekapInfo("Belum ada pengumpulan, atau akunmu belum terdaftar di tabel asisten."); rekap.clear(); renderRekap(); return; }
+      // pengumpulan terakhir per (npm, soal)
+      const terakhir = new Map(), jumlah = new Map();
+      for (const r of baris) {
+        const k = r.npm + "|" + r.soal;
+        jumlah.set(k, (jumlah.get(k) || 0) + 1);
+        if (!terakhir.has(k) || r.id > terakhir.get(k).id) terakhir.set(k, r);
+      }
+      const antre = [...terakhir.values()];
+      const bar = $("progress"); bar.hidden = false;
+      await engine.readyP;
+      rekap = new Map();
+      for (let i = 0; i < antre.length; i++) {
+        const r = antre[i];
+        bar.firstElementChild.style.width = `${Math.round((i / antre.length) * 100)}%`;
+        const ck = `${r.id}@${VERSI}`;
+        let res = cache[ck];
+        if (!res) {
+          rekapInfo(`Menilai ulang ${i + 1} dari ${antre.length}: ${r.npm} soal ${SOAL[r.soal]?.no ?? r.soal}`);
+          try { res = ringkas(await engine.grade(r.soal, r.kode || {})); }
+          catch (err) { res = { ...ringkas(hangResult(r.soal)), error: String(err) }; }
+          cache[ck] = res;
+        }
+        const e = rekap.get(r.npm) || { npm: r.npm, nama: r.nama, soal: {} };
+        e.nama = r.nama;
+        e.soal[r.soal] = { row: r, res, jumlah: jumlah.get(r.npm + "|" + r.soal) };
+        rekap.set(r.npm, e);
+      }
+      store.set(CACHE_KEY, JSON.stringify(cache));
+      bar.firstElementChild.style.width = "100%"; setTimeout(() => { bar.hidden = true; }, 600);
+      rekapInfo(`${baris.length} pengumpulan dari ${rekap.size} mahasiswa. Nilai di tabel adalah hasil nilai ulang dari kode yang tersimpan.`, "ok");
+      renderRekap();
+    } catch (err) {
+      rekapInfo("Gagal memuat: " + err, "bad");
+    } finally { btn.disabled = false; }
+  };
+
+  const beda = (x) => x && x.row.nilai_klien !== x.res.total;
+
+  function renderRekap() {
+    const rows = [...rekap.values()].sort((a, b) => a.npm.localeCompare(b.npm));
+    const ada = rows.length > 0;
+    $("sum-panel").hidden = !ada; $("table-panel").hidden = !ada;
+    $("btn-csv").disabled = !ada; $("btn-copy").disabled = !ada;
+    if (!ada) { $("detail-panel").hidden = true; return; }
+    $("recap-head").innerHTML = `<tr><th>NPM</th><th>Nama</th>${ID_SOAL.map((id) => `<th class="num">S${SOAL[id].no}<br><small>/${SOAL[id].maks}</small></th>`).join("")}<th class="num">Total<br><small>/100</small></th><th class="num">Kumpul</th><th>Catatan</th></tr>`;
+    $("recap-body").innerHTML = rows.map((e) => {
+      const sel = ID_SOAL.map((id) => {
+        const x = e.soal[id];
+        if (!x) return `<td class="num muted">–</td>`;
+        return `<td class="num ${beda(x) ? "beda" : ""}" title="${beda(x) ? `nilai kiriman ${x.row.nilai_klien}` : ""}">${x.res.total}</td>`;
+      }).join("");
+      const total = ID_SOAL.reduce((s, id) => s + (e.soal[id]?.res.total || 0), 0);
+      const kumpul = ID_SOAL.reduce((s, id) => s + (e.soal[id]?.jumlah || 0), 0);
+      return `<tr data-npm="${esc(e.npm)}" class="${selected === e.npm ? "sel" : ""}" tabindex="0"><td class="npm">${esc(e.npm)}</td><td>${esc(e.nama)}</td>${sel}<td class="num total">${total}</td><td class="num">${kumpul}×</td><td class="note">${esc(catatan(e))}</td></tr>`;
+    }).join("");
+    // statistik
+    const n = rows.length;
+    const totals = rows.map((e) => ID_SOAL.reduce((s, id) => s + (e.soal[id]?.res.total || 0), 0));
+    const nBeda = rows.filter((e) => ID_SOAL.some((id) => beda(e.soal[id]))).length;
+    $("stats").innerHTML = `<span><b>${n}</b>mahasiswa</span><span><b>${baris.length}</b>pengumpulan</span><span><b>${(totals.reduce((a, b) => a + b, 0) / n).toFixed(1)}</b>rata-rata total</span><span><b>${nBeda}</b>nilai kiriman ≠ nilai ulang</span>`;
+    // kriteria
+    $("kriteria").innerHTML = ID_SOAL.map((id) => {
+      const s = SOAL[id];
+      const hasil = rows.map((e) => e.soal[id]).filter(Boolean);
+      if (!hasil.length) return `<div class="krit-soal"><h3>Soal ${s.no} · ${esc(s.judul)}</h3><p class="small-print muted">Belum ada pengumpulan.</p></div>`;
+      const item = s.rubrik.map(([k, j, b]) => {
+        const lolos = hasil.filter((x) => (x.res.tes.find((t) => t.kode === k) || {}).skor === b).length;
+        const p = Math.round((lolos / hasil.length) * 100);
+        return `<div class="krit ${p < 60 ? "low" : ""}"><span class="k">${k}</span><span class="track"><i style="width:${p}%"></i></span><span class="p">${p}%</span><span></span><span class="lbl">${esc(j)}</span></div>`;
+      }).join("");
+      return `<div class="krit-soal"><h3>Soal ${s.no} · ${esc(s.judul)} <span class="muted" style="font-weight:500">(${hasil.length} orang)</span></h3>${item}</div>`;
+    }).join("");
+  }
+
+  function catatan(e) {
+    const out = [];
+    for (const id of ID_SOAL) {
+      const x = e.soal[id]; if (!x) continue;
+      if (beda(x)) out.push(`S${SOAL[id].no}: kiriman ${x.row.nilai_klien}, nilai ulang ${x.res.total}`);
+      if (x.res.macet) out.push(`S${SOAL[id].no}: macet`);
+    }
+    const belum = ID_SOAL.filter((id) => !e.soal[id]).map((id) => SOAL[id].no);
+    if (belum.length) out.push("Belum: " + belum.join(", "));
+    return out.join(" · ") || "—";
+  }
+
+  async function bukaDetail(npm) {
+    const e = rekap.get(npm); if (!e) return;
+    selected = npm; renderRekap();
+    $("detail-title").textContent = `${e.npm} · ${e.nama}`;
+    $("detail").innerHTML = '<p class="small-print">Menilai ulang dengan log lengkap…</p>';
+    $("detail-panel").hidden = false;
+    $("detail-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    const bagian = [];
+    for (const id of ID_SOAL) {
+      const x = e.soal[id]; if (!x) continue;
+      let res;
+      try { res = await engine.grade(id, x.row.kode || {}); } catch (err) { res = hangResult(id); }
+      const wkt = new Date(x.row.dibuat).toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      const kode = Object.entries(x.row.kode || {}).map(([f, isi]) => `<details><summary>Kode ${esc(f)}</summary><pre class="term">${esc(isi)}</pre></details>`).join("");
+      const div = document.createElement("div"); div.className = "detail-soal";
+      renderResult(res, div, `<h3>Soal ${SOAL[id].no} · ${esc(SOAL[id].judul)}</h3><p class="small-print">Pengumpulan terakhir ${esc(wkt)} (${x.jumlah}× mengumpulkan) · nilai kiriman ${x.row.nilai_klien}${beda(x) ? ' <b style="color:var(--bad)">berbeda dengan nilai ulang</b>' : ""}</p>`);
+      div.insertAdjacentHTML("beforeend", kode);
+      bagian.push(div);
+    }
+    $("detail").innerHTML = ""; bagian.forEach((b) => $("detail").appendChild(b));
+  }
+  $("recap-body").addEventListener("click", (ev) => { const tr = ev.target.closest("tr[data-npm]"); if (tr) bukaDetail(tr.dataset.npm); });
+  $("recap-body").addEventListener("keydown", (ev) => { if (ev.key === "Enter") { const tr = ev.target.closest("tr[data-npm]"); if (tr) bukaDetail(tr.dataset.npm); } });
+  $("btn-detail-close").onclick = () => { $("detail-panel").hidden = true; selected = null; renderRekap(); };
+
+  function tabel() {
+    const head = ["NPM", "Nama", ...ID_SOAL.map((id) => `Soal${SOAL[id].no}`), "Total", "Jumlah_Kumpul",
+      ...ID_SOAL.flatMap((id) => SOAL[id].rubrik.map((r) => r[0])), "Catatan"];
+    const rows = [...rekap.values()].sort((a, b) => a.npm.localeCompare(b.npm)).map((e) => [
+      e.npm, e.nama, ...ID_SOAL.map((id) => e.soal[id]?.res.total ?? ""),
+      ID_SOAL.reduce((s, id) => s + (e.soal[id]?.res.total || 0), 0),
+      ID_SOAL.reduce((s, id) => s + (e.soal[id]?.jumlah || 0), 0),
+      ...ID_SOAL.flatMap((id) => SOAL[id].rubrik.map(([k]) => { const t = e.soal[id]?.res.tes.find((x) => x.kode === k); return t ? t.skor : ""; })),
+      catatan(e),
+    ]);
+    return [head, ...rows];
+  }
+  $("btn-csv").onclick = () => {
+    const csv = tabel().map((r) => r.map((c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8" }));
+    a.download = "rekap_review_uas.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("CSV diunduh.");
+  };
+  $("btn-copy").onclick = async () => {
+    const tsv = tabel().map((r) => r.map((c) => String(c).replace(/[\t\n]/g, " ")).join("\t")).join("\n");
+    try { await navigator.clipboard.writeText(tsv); toast("Tabel tersalin. Paste ke Excel atau Google Sheets."); }
+    catch { toast("Gagal menyalin. Pakai Unduh CSV."); }
+  };
+
+  /* ---------------- mulai ---------------- */
+  renderPick();
+  pilihSoal(aktif);
+  cekSesi();
+  if (sb) sb.auth.onAuthStateChange(() => cekSesi());
+  engine.start();
+})();
+</script>
+</body>
+</html>
