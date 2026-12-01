@@ -122,6 +122,18 @@ input[type="file"] { display: none; }
 .t-note ul { margin: 0; padding-left: 18px; }
 .test details { grid-column: 2 / 4; min-width: 0; }
 summary { cursor: pointer; font-size: 14px; color: var(--navy); font-weight: 600; text-decoration: underline; text-decoration-color: var(--mustard); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+/* panel teks soal */
+.soal-panel > summary { list-style: none; text-decoration: none; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.soal-panel > summary::-webkit-details-marker { display: none; }
+.soal-panel > summary::after { content: "Sembunyikan soal"; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-decoration-color: var(--mustard); text-underline-offset: 4px; text-decoration-thickness: 2px; white-space: nowrap; }
+.soal-panel:not([open]) > summary::after { content: "Tampilkan soal"; }
+.soal-panel h2 .pt { color: var(--mustard-text); font-size: 17px; font-weight: 700; margin-left: 6px; letter-spacing: 0; }
+@media (max-width: 600px) { .soal-panel > summary { flex-direction: column; align-items: flex-start; gap: 6px; } .soal-panel h2 { font-size: 20px; } }
+.soal-isi { display: grid; gap: 10px; max-width: 960px; color: var(--body); font-size: 15.5px; }
+.soal-isi p, .soal-isi ul { margin: 0; }
+.soal-isi ul { padding-left: 22px; display: grid; gap: 3px; }
+.soal-isi .lbl { font-weight: 700; color: var(--navy); margin-top: 6px; }
+pre.blok { margin: 0; background: var(--ground); color: var(--navy); font-family: var(--font-code); font-size: 13px; line-height: 1.6; padding: 12px 16px; border-radius: 12px; overflow-x: auto; white-space: pre; font-variant-ligatures: none; }
 pre.term { margin: 10px 0 0; background: var(--code-bg); color: var(--code-fg); font-family: var(--font-code); font-size: 13px; line-height: 1.6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; white-space: pre; }
 pre.term .warn { color: var(--code-in); }
 .bar { height: 6px; background: #e2e2e2; border-radius: 6px; overflow: hidden; grid-column: 2 / 4; }
@@ -225,6 +237,11 @@ table.rubric, table.recap { width: 100%; border-collapse: collapse; font-size: 1
       </div>
       <div class="soal-pick" id="soal-pick" role="group" aria-label="Pilih soal"></div>
     </div>
+
+    <details class="panel soal-panel" id="soal-panel" open>
+      <summary><h2 id="soal-judul">Soal</h2></summary>
+      <div class="soal-isi" id="soal-isi"></div>
+    </details>
 
     <div class="grid2">
       <div class="stack">
@@ -590,6 +607,143 @@ if __name__ == "__main__":
     root.mainloop()
 ` },
   };
+  /* teks soal, sama dengan Soal_Latihan_Review_UAS.docx */
+  const TEKS_SOAL = {
+    s1: { topik: "OOP: Sistem Bioskop", html: `
+<p>Buat program OOP untuk sebuah bioskop. Satu bioskop punya beberapa studio, satu studio punya beberapa jadwal tayang, dan satu jadwal punya daftar penonton dengan kapasitas terbatas.</p>
+<p class="lbl">Class minimal:</p>
+<ul>
+  <li><code>Penonton</code> — atribut nama</li>
+  <li><code>Jadwal</code> — atribut film, jam, kapasitas, daftar penonton</li>
+  <li><code>Studio</code> — atribut nama, daftar jadwal</li>
+  <li><code>Bioskop</code> — atribut nama, daftar studio</li>
+</ul>
+<p class="lbl">Fitur yang harus ada:</p>
+<ul>
+  <li>Menambahkan studio ke bioskop</li>
+  <li>Menambahkan jadwal ke studio tertentu berdasarkan nama studio. Kalau studio tidak ada, tampilkan pesan.</li>
+  <li>Menambahkan penonton ke jadwal. Kalau jadwal sudah penuh, tolak dan tampilkan pesan.</li>
+  <li>Menampilkan semua studio, jadwal di dalamnya (beserta jumlah terisi/kapasitas), dan nama penontonnya</li>
+</ul>
+<p class="lbl">Data uji:</p>
+<pre class="blok">bioskop: "Teazzi Cinema", berisi "Studio 1" dan "Studio 2"
+Studio 1: Hirono Movie 13.00 (kapasitas 3), Kopi Senja 15.30 (kapasitas 2)
+Studio 2: Hirono Movie 19.00 (kapasitas 2)
+Coba tambah jadwal "Film X" ke "Studio 9" (tidak ada)
+Penonton: Andi, Siti, Budi → 13.00 | Dika → 15.30 | Eka, Fajar, Gita → 19.00</pre>
+<p class="lbl">Contoh output:</p>
+<pre class="blok">Studio Studio 9 tidak ditemukan
+Jadwal Hirono Movie 19.00 penuh, Gita tidak bisa masuk
+Bioskop: Teazzi Cinema
+  Studio: Studio 1
+    13.00 - Hirono Movie (3/3): Andi, Siti, Budi
+    15.30 - Kopi Senja (1/2): Dika
+  Studio: Studio 2
+    19.00 - Hirono Movie (2/2): Eka, Fajar</pre>` },
+    s2: { topik: "Functional Programming: Laporan Kedai Kopi", html: `
+<p>Gunakan data berikut. Semua fungsi harus pure: data masuk lewat parameter, hasil keluar lewat return, tanpa global. Data asli pesanan tidak boleh berubah.</p>
+<pre class="blok">pesanan = [
+    {"menu": "Kopi Susu",    "kategori": "Kopi",     "harga": 22000, "status": "selesai"},
+    {"menu": "Americano",    "kategori": "Kopi",     "harga": 18000, "status": "selesai"},
+    {"menu": "Matcha Latte", "kategori": "Non-Kopi", "harga": 25000, "status": "batal"},
+    {"menu": "Croissant",    "kategori": "Makanan",  "harga": 20000, "status": "selesai"},
+    {"menu": "Kopi Susu",    "kategori": "Kopi",     "harga": 22000, "status": "batal"},
+    {"menu": "Cokelat",      "kategori": "Non-Kopi", "harga": 23000, "status": "selesai"},
+]</pre>
+<ul>
+  <li><b>A.</b> <code>total_selesai(daftar)</code> — total harga pesanan berstatus "selesai". Pakai filter, map, dan sum. Tanpa for.</li>
+  <li><b>B.</b> <code>menu_per_kategori(daftar, kategori)</code> — list nama menu yang selesai di kategori tersebut. Pakai filter dan map. Tanpa for.</li>
+  <li><b>C.</b> <code>beri_promo(daftar, persen)</code> — kembalikan list pesanan baru dengan harga dipotong persen%. Data asli tidak boleh berubah (ingat <code>.copy()</code>).</li>
+  <li><b>D.</b> Ubah fungsi impure di bawah menjadi pure function <code>hitung_batal(daftar)</code>. Panggil dua kali, hasilnya harus sama.</li>
+</ul>
+<p class="lbl">Kode impure untuk bagian D:</p>
+<pre class="blok">jumlah_batal = 0
+
+def hitung_batal():
+    global jumlah_batal
+    for p in pesanan:
+        if p["status"] == "batal":
+            jumlah_batal += 1
+    return jumlah_batal</pre>
+<p class="lbl">Contoh output (C = total_selesai dari hasil promo 10%):</p>
+<pre class="blok">A. 83000
+B. ['Kopi Susu', 'Americano']
+C. 74700 | harga asli pesanan[0]: 22000
+D. 2 2</pre>` },
+    s3: { topik: "Algoritma &amp; Exception: Statistik Nilai", html: `
+<p>Buat program yang membaca nilai-nilai mahasiswa dari input (dipisah spasi), lalu menampilkan:</p>
+<ul>
+  <li>Nilai terbesar dan terkecil</li>
+  <li>Rata-rata (1 angka desimal)</li>
+  <li>List nilai yang lulus (≥ 60)</li>
+  <li>List nilai unik tanpa duplikat, urutannya tetap sesuai urutan muncul</li>
+</ul>
+<p class="lbl">Ketentuan:</p>
+<ul>
+  <li>Setiap perhitungan dibuat sebagai fungsi terpisah yang menerima list dan me-return hasil.</li>
+  <li>Kalau input bukan angka atau kosong, tampilkan pesan dan minta input lagi (pakai try-except, bukan if untuk mengecek angka).</li>
+  <li>Pakai finally untuk mencetak garis pemisah setiap kali satu input selesai diproses.</li>
+</ul>
+<p class="lbl">Contoh output:</p>
+<pre class="blok">Masukkan nilai (pisah spasi): delapan puluh
+Input harus angka bulat dan tidak boleh kosong, coba lagi
+------------------------------
+Masukkan nilai (pisah spasi): 80 75 90 45 80 60 100
+Terbesar : 100
+Terkecil : 45
+Rata-rata: 75.7
+Lulus    : [80, 75, 90, 80, 60, 100]
+Unik     : [80, 75, 90, 45, 60, 100]
+------------------------------</pre>` },
+    s4: { topik: "Database &amp; Modul: Perpustakaan", html: `
+<p>Buat aplikasi data buku perpustakaan dengan SQLite yang dipecah menjadi dua file dalam satu folder:</p>
+<pre class="blok">soal4_perpus/
+├── db_perpus.py   ← semua urusan SQL
+└── main.py        ← program utama, hanya memanggil fungsi</pre>
+<p class="lbl"><code>db_perpus.py</code> berisi:</p>
+<ul>
+  <li><code>NAMA_DB = "perpus.db"</code> dan fungsi <code>koneksi()</code></li>
+  <li><code>buat_tabel()</code>: tabel buku (id INTEGER PRIMARY KEY AUTOINCREMENT, judul TEXT, penulis TEXT, stok INTEGER)</li>
+  <li><code>tambah_buku(judul, penulis, stok)</code>, <code>lihat_buku()</code>, <code>cari_penulis(penulis)</code>, <code>ambil_stok(id_buku)</code></li>
+  <li><code>ubah_stok(id_buku, stok_baru)</code> dan <code>hapus_buku(id_buku)</code> yang me-return jumlah baris yang kena (rowcount)</li>
+  <li><code>stok_habis()</code>: judul buku yang stoknya 0</li>
+  <li>Blok <code>if __name__ == "__main__":</code> untuk kode uji, supaya tidak ikut jalan saat di-import</li>
+  <li>Wajib: pakai tanda <code>?</code> (bukan f-string), <code>commit()</code> setiap mengubah data, dan WHERE di UPDATE/DELETE</li>
+</ul>
+<p class="lbl"><code>main.py</code> berisi:</p>
+<ul>
+  <li><code>import db_perpus as db</code></li>
+  <li>Variabel global <code>total_peminjaman = 0</code> dan fungsi <code>pinjam(id_buku)</code>: kalau buku ada dan stok &gt; 0, kurangi stok 1 dan naikkan total_peminjaman (pakai keyword global). Kalau tidak, tampilkan pesan.</li>
+  <li>Isi 4 buku: Laskar Pelangi (Andrea Hirata, 2), Bumi (Tere Liye, 1), Hujan (Tere Liye, 3), Sang Pemimpi (Andrea Hirata, 1)</li>
+  <li>Tampilkan semua buku, buku Tere Liye, pinjam id 2, 2, 4, 99, tampilkan total peminjaman dan stok habis, lalu hapus id 3</li>
+</ul>
+<p class="lbl">Contoh output (database masih kosong saat pertama dijalankan):</p>
+<pre class="blok">Semua buku:
+  (1, 'Laskar Pelangi', 'Andrea Hirata', 2)
+  (2, 'Bumi', 'Tere Liye', 1)
+  (3, 'Hujan', 'Tere Liye', 3)
+  (4, 'Sang Pemimpi', 'Andrea Hirata', 1)
+Buku Tere Liye: [('Bumi', 1), ('Hujan', 3)]
+Stok buku id 2 habis
+Buku id 99 tidak ada
+Total peminjaman: 2
+Stok habis: [('Bumi',), ('Sang Pemimpi',)]
+Hapus id 3: 1 baris
+Sisa buku: 3</pre>` },
+    s5: { topik: "Tkinter: Kasir Mini", html: `
+<p>Buat aplikasi GUI kasir sederhana. Bungkus aplikasinya dalam sebuah class (UI dibangun di <code>__init__</code>).</p>
+<ul>
+  <li>Jendela berjudul "Kasir Mini" dengan geometry yang diatur</li>
+  <li>Entry nama menu, Entry harga, tombol Tambah, tombol Hapus, Listbox daftar pesanan, Label total</li>
+  <li>Tambah: item masuk ke Listbox dengan format "Kopi Susu - Rp22000", kedua Entry dikosongkan, total diperbarui</li>
+  <li>Hapus: menghapus item yang dipilih di Listbox (curselection), total ikut berkurang</li>
+  <li>Tombol Enter di keyboard = klik Tambah (bind)</li>
+  <li>Error handling dengan messagebox: nama menu kosong, harga bukan angka, dan klik Hapus tanpa memilih item</li>
+  <li>Pakai satu layout manager saja (grid atau pack) untuk satu parent</li>
+</ul>
+<p><b>Contoh:</b> tambah Kopi Susu 22000 dan Croissant 20000 → Total: Rp42000. Isi harga "abc" → pop-up error. Hapus Kopi Susu → Total: Rp20000.</p>` },
+  };
+
   const ID_SOAL = Object.keys(SOAL);
   for (const id of ID_SOAL) SOAL[id].maks = SOAL[id].rubrik.reduce((s, r) => s + r[2], 0);
   const tplFor = (id, i) => (i === 0 ? SOAL[id].template : SOAL[id].template2);
@@ -864,6 +1018,8 @@ if __name__ == "__main__":
     const s = SOAL[id];
     renderPick();
     $("editor-title").textContent = `Soal ${s.no}: ${s.judul}`;
+    $("soal-judul").innerHTML = `Soal ${s.no} — ${TEKS_SOAL[id].topik}<span class="pt">${s.maks} poin</span>`;
+    $("soal-isi").innerHTML = TEKS_SOAL[id].html;
     $("file-head").innerHTML = s.files.map(([nama, ket], i) => `<button class="ftab" role="tab" data-i="${i}" aria-selected="${i === 0}">${esc(nama)}<span class="ket">${esc(ket)}</span></button>`).join("");
     $("editors").innerHTML = s.files.map(([nama], i) => `<textarea class="code" spellcheck="false" aria-label="Isi ${esc(nama)}" ${i ? "hidden" : ""}></textarea>`).join("");
     textareas().forEach((ta, i) => {
